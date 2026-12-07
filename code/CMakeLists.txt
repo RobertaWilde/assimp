@@ -59,6 +59,8 @@ SOURCE_GROUP( Compiler FILES ${COMPILER_HEADERS})
 
 SET( PUBLIC_HEADERS
   ${HEADER_PATH}/anim.h
+  ${HEADER_PATH}/AssetDependencyGraph.h
+  ${HEADER_PATH}/AssetDependencyImportRunner.h
   ${HEADER_PATH}/aabb.h
   ${HEADER_PATH}/ai_assert.h
   ${HEADER_PATH}/camera.h
@@ -211,6 +213,8 @@ SET( Common_SRCS
   Common/AssertHandler.cpp
   Common/Exceptional.cpp
   Common/Base64.cpp
+  Common/AssetDependencyGraph.cpp
+  Common/AssetDependencyImportRunner.cpp
 )
 SOURCE_GROUP(Common FILES ${Common_SRCS})
 

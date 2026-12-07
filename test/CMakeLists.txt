@@ -110,6 +110,7 @@ SET( COMMON
   unit/Common/utHash.cpp
   unit/Common/utBaseProcess.cpp
   unit/Common/utLogger.cpp
+  unit/Common/utAssetDependencyGraph.cpp
 )
 
 SET(Geometry 
@@ -309,6 +310,10 @@ ENDIF()
 
 target_link_libraries( unit assimp ${platform_libs} )
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9)
+    target_link_libraries(unit PRIVATE stdc++fs)
+endif()
+
 add_subdirectory(headercheck)
 
 if(ASSIMP_INSTALL_TESTS)
@@ -320,4 +325,4 @@ if(ASSIMP_INSTALL_TESTS)
   install(DIRECTORY models-nonbsd/ DESTINATION ${CMAKE_INSTALL_DATADIR}/assimp/models-nonbsd)
 endif()
 
-add_test( unittests unit )
+add_test( NAME unittests COMMAND $<TARGET_FILE:unit> )
