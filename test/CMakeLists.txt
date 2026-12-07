@@ -204,6 +204,7 @@ SET( POST_PROCESSES
   unit/utImproveCacheLocality.cpp
   unit/utFixInfacingNormals.cpp
   unit/utGenNormals.cpp
+  unit/utTangentSpace.cpp
   unit/utTriangulate.cpp
   unit/utTextureTransform.cpp
   unit/utRemoveRedundantMaterials.cpp

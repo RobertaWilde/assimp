@@ -132,6 +132,33 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     "PP_CT_TEXTURE_CHANNEL_INDEX"
 
 // ---------------------------------------------------------------------------
+/** @brief Policy for the tangent-space reconstruction/validation process.
+ *
+ * Values match Assimp::TangentPolicy:
+ * 0 = validate only, 1 = repair missing/incompatible frames (default),
+ * 2 = reconstruct every tangent and bitangent from UV derivatives.
+ * Property type: integer. Default value: 1
+ */
+#define AI_CONFIG_PP_TS_POLICY \
+    "PP_TS_POLICY"
+
+// ---------------------------------------------------------------------------
+/** @brief Build the per-vertex mesh/tangent/bitangent/chirality/source table.
+ *
+ * Property type: bool. Default value: true
+ */
+#define AI_CONFIG_PP_TS_BUILD_TABLE \
+    "PP_TS_BUILD_TABLE"
+
+// ---------------------------------------------------------------------------
+/** @brief Correct opposite tangent-space chirality using UV winding.
+ *
+ * Property type: bool. Default value: true
+ */
+#define AI_CONFIG_PP_TS_CORRECT_CHIRALITY \
+    "PP_TS_CORRECT_CHIRALITY"
+
+// ---------------------------------------------------------------------------
 /** @brief  Specifies the maximum angle that may be between two face normals
  *          at the same vertex position that their are smoothed together.
  *

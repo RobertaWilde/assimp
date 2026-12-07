@@ -80,6 +80,12 @@ enum aiPostProcessSteps
      * <tt>#AI_CONFIG_PP_CT_MAX_SMOOTHING_ANGLE</tt>, which allows you to specify
      * a maximum smoothing angle for the algorithm. However, usually you'll
      * want to leave it at the default value.
+     *
+     * The tangent pipeline also reconstructs a UV-derivative reference, checks
+     * tangent/bitangent chirality, flips the frame for mirrored UV winding,
+     * and records the mesh/tangent/bitangent/chirality/source table. The
+     * report is available from #Assimp::Importer::GetTangentSpaceReport();
+     * #Assimp::TangentSpaceService can be used directly after any import.
      */
     aiProcess_CalcTangentSpace = 0x1,
 

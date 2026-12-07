@@ -52,6 +52,7 @@ corresponding preprocessor flag to selectively disable steps.
 
 #ifndef ASSIMP_BUILD_NO_CALCTANGENTS_PROCESS
 #   include "PostProcessing/CalcTangentsProcess.h"
+#   include "PostProcessing/TangentSpaceProcess.h"
 #endif
 #ifndef ASSIMP_BUILD_NO_JOINVERTICES_PROCESS
 #   include "PostProcessing/JoinVerticesProcess.h"
@@ -236,6 +237,7 @@ void GetPostProcessingStepInstanceList(std::vector< BaseProcess* >& out)
 #endif
 #if (!defined ASSIMP_BUILD_NO_CALCTANGENTS_PROCESS)
     out.push_back( new CalcTangentsProcess());
+    out.push_back( new TangentSpaceProcess());
 #endif
 #if (!defined ASSIMP_BUILD_NO_JOINVERTICES_PROCESS)
     out.push_back( new JoinVerticesProcess());

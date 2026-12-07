@@ -132,6 +132,7 @@ SET( PUBLIC_HEADERS
   ${HEADER_PATH}/Vertex.h
   ${HEADER_PATH}/LineSplitter.h
   ${HEADER_PATH}/TinyFormatter.h
+  ${HEADER_PATH}/TangentSpace.h
   ${HEADER_PATH}/Profiler.h
   ${HEADER_PATH}/LogAux.h
   ${HEADER_PATH}/Bitmap.h
@@ -724,6 +725,9 @@ endif()
 SET( PostProcessing_SRCS
   PostProcessing/CalcTangentsProcess.cpp
   PostProcessing/CalcTangentsProcess.h
+  PostProcessing/TangentSpace.cpp
+  PostProcessing/TangentSpaceProcess.h
+  PostProcessing/TangentSpaceProcess.cpp
   PostProcessing/ComputeUVMappingProcess.cpp
   PostProcessing/ComputeUVMappingProcess.h
   PostProcessing/ConvertToLHProcess.cpp

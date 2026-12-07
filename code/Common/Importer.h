@@ -49,6 +49,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <vector>
 #include <string>
 #include <assimp/matrix4x4.h>
+#include <assimp/TangentSpace.h>
 
 struct aiScene;
 
@@ -96,6 +97,9 @@ public:
 
     /** The imported data, if ReadFile() was successful, nullptr otherwise. */
     aiScene* mScene;
+
+    /** Latest tangent-space reconstruction/chirality report. */
+    TangentSpaceReport mTangentSpaceReport;
 
     /** The error description, if there was one. In the case of an exception,
      *  mException will carry the full details. */

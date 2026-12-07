@@ -77,6 +77,7 @@ class BaseImporter;
 class BaseProcess;
 class SharedPostProcessInfo;
 class BatchLoader;
+class TangentSpaceReport;
 
 // =======================================================================
 // Holy stuff, only for members of the high council of the Jedi.
@@ -528,6 +529,18 @@ public:
      *
      * @return Current scene or nullptr if there is currently no scene loaded */
     const aiScene *GetScene() const;
+
+    // -------------------------------------------------------------------
+    /** Returns the tangent-space table/report produced by the most recent
+     *  `aiProcess_CalcTangentSpace` post-processing run.
+     *
+     * Include <assimp/TangentSpace.h> to inspect the returned report. The
+     * pointer is owned by the Importer and remains valid until the next
+     * ReadFile() or post-processing run. A successful ReadFile() populates
+     * the report with a non-mutating validation; aiProcess_CalcTangentSpace
+     * instead returns the reconstruction/repair report from that step.
+     */
+    const TangentSpaceReport *GetTangentSpaceReport() const;
 
     // -------------------------------------------------------------------
     /** Returns the scene loaded by the last successful call to ReadFile()

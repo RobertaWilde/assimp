@@ -89,6 +89,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #ifndef ASSIMP_BUILD_NO_VALIDATEDS_PROCESS
 #   include "PostProcessing/ValidateDataStructure.h"
 #endif
+#include "PostProcessing/TangentSpaceProcess.h"
 
 using namespace Assimp::Profiling;
 using namespace Assimp::Formatter;
@@ -425,6 +426,13 @@ const aiScene* Importer::GetScene() const {
 }
 
 // ------------------------------------------------------------------------------------------------
+const TangentSpaceReport* Importer::GetTangentSpaceReport() const {
+    ai_assert(nullptr != pimpl);
+
+    return &pimpl->mTangentSpaceReport;
+}
+
+// ------------------------------------------------------------------------------------------------
 // Orphan the current scene and return it.
 aiScene* Importer::GetOrphanedScene() {
     ai_assert(nullptr != pimpl);
@@ -611,6 +619,7 @@ const aiScene* Importer::ReadFile( const char* _pFile, unsigned int pFlags) {
             ASSIMP_LOG_DEBUG("(Deleting previous scene)");
             FreeScene();
         }
+        pimpl->mTangentSpaceReport.Clear();
 
         // First check if the file is accessible at all
         if( !pimpl->mIOHandler->Exists( pFile)) {
@@ -751,6 +760,16 @@ const aiScene* Importer::ReadFile( const char* _pFile, unsigned int pFlags) {
 
             // Ensure that the validation process won't be called twice
             ApplyPostProcessing(pFlags & (~aiProcess_ValidateDataStructure));
+
+            // Always provide a post-import tangent-space table/report. The
+            // CalcTangentSpace pipeline step owns the repair report when that
+            // flag is requested; otherwise run a non-mutating validation pass.
+            if (pimpl->mScene != nullptr && (pFlags & aiProcess_CalcTangentSpace) == 0) {
+                TangentSpaceOptions tangentOptions;
+                tangentOptions.policy = TangentPolicy::ValidateOnly;
+                pimpl->mTangentSpaceReport =
+                        TangentSpaceService::ValidateScene(*pimpl->mScene, tangentOptions);
+            }
         }
         // if failed, extract the error string
         else if( !pimpl->mScene) {
@@ -800,6 +819,7 @@ const aiScene* Importer::ApplyPostProcessing(unsigned int pFlags) {
 
     // If no flags are given, return the current scene with no further action
     if (!pFlags) {
+        pimpl->mTangentSpaceReport.Clear();
         return pimpl->mScene;
     }
 
@@ -868,6 +888,17 @@ const aiScene* Importer::ApplyPostProcessing(unsigned int pFlags) {
     }
     pimpl->mProgressHandler->UpdatePostProcess( static_cast<int>(pimpl->mPostProcessingSteps.size()),
         static_cast<int>(pimpl->mPostProcessingSteps.size()) );
+
+    pimpl->mTangentSpaceReport.Clear();
+    if ((pFlags & aiProcess_CalcTangentSpace) != 0) {
+        for (BaseProcess *process : pimpl->mPostProcessingSteps) {
+            TangentSpaceProcess *tangentProcess = dynamic_cast<TangentSpaceProcess *>(process);
+            if (tangentProcess != nullptr) {
+                pimpl->mTangentSpaceReport = tangentProcess->TakeReport();
+                break;
+            }
+        }
+    }
 
     // update private scene flags
     if( pimpl->mScene ) {
