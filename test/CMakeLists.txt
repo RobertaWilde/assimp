@@ -114,6 +114,7 @@ SET( COMMON
 
 SET(Geometry 
     unit/Geometry/utGeometryUtils.cpp
+    unit/Geometry/utVertexFormatConverter.cpp
 )
 
 SET( IMPORTERS

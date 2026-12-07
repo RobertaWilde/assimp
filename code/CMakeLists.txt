@@ -89,6 +89,7 @@ SET( PUBLIC_HEADERS
   ${HEADER_PATH}/types.h
   ${HEADER_PATH}/vector2.h
   ${HEADER_PATH}/vector2.inl
+  ${HEADER_PATH}/VertexFormatConverter.h
   ${HEADER_PATH}/vector3.h
   ${HEADER_PATH}/vector3.inl
   ${HEADER_PATH}/version.h
@@ -223,6 +224,7 @@ SOURCE_GROUP(CApi FILES ${CApi_SRCS})
 SET(Geometry_SRCS
   Geometry/GeometryUtils.h
   Geometry/GeometryUtils.cpp
+  Geometry/VertexFormatConverter.cpp
 )
 SOURCE_GROUP(Geometry FILES ${Geometry_SRCS})
 
