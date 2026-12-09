@@ -49,31 +49,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 using namespace Assimp;
 
-static constexpr float VertComponents[24 * 3] = {
-    -0.500000, 0.500000, 0.500000,
-    -0.500000, 0.500000, -0.500000,
-    -0.500000, -0.500000, -0.500000,
-    -0.500000, -0.500000, 0.500000,
-    -0.500000, -0.500000, -0.500000,
-    0.500000, -0.500000, -0.500000,
-    0.500000, -0.500000, 0.500000,
-    -0.500000, -0.500000, 0.500000,
-    -0.500000, 0.500000, -0.500000,
-    0.500000, 0.500000, -0.500000,
-    0.500000, -0.500000, -0.500000,
-    -0.500000, -0.500000, -0.500000,
-    0.500000, 0.500000, 0.500000,
-    0.500000, 0.500000, -0.500000,
-    -0.500000, 0.500000, -0.500000,
-    -0.500000, 0.500000, 0.500000,
-    0.500000, -0.500000, 0.500000,
-    0.500000, 0.500000, 0.500000,
-    -0.500000, 0.500000, 0.500000,
-    -0.500000, -0.500000, 0.500000,
-    0.500000, -0.500000, -0.500000,
-    0.500000, 0.500000, -0.500000,
-    0.500000, 0.500000, 0.500000f,
-    0.500000, -0.500000, 0.500000f
+static constexpr float BoxCompactComponents[8 * 3] = {
+    -0.500000f, -0.500000f, 0.500000f,
+    -0.500000f, -0.500000f, -0.500000f,
+    -0.500000f, 0.500000f, -0.500000f,
+    -0.500000f, 0.500000f, 0.500000f,
+    0.500000f, -0.500000f, 0.500000f,
+    0.500000f, -0.500000f, -0.500000f,
+    0.500000f, 0.500000f, -0.500000f,
+    0.500000f, 0.500000f, 0.500000f
 };
 
 static constexpr char ObjModel[] =
@@ -117,6 +101,26 @@ static constexpr char ObjModel_Issue1111[] =
         "\n"
         "# End of file\n";
 
+static constexpr char ObjSharedCornersModel[] =
+        "o SharedCorners\n"
+        "v 0.0 0.0 0.0\n"
+        "v 1.0 0.0 0.0\n"
+        "v 1.0 1.0 0.0\n"
+        "v 0.0 1.0 0.0\n"
+        "f 1 2 3\n"
+        "f 1 3 4\n";
+
+static constexpr char ObjDistinctNormalsModel[] =
+        "o DistinctNormals\n"
+        "v 0.0 0.0 0.0\n"
+        "v 1.0 0.0 0.0\n"
+        "v 1.0 1.0 0.0\n"
+        "v 0.0 1.0 0.0\n"
+        "vn 0.0 0.0 1.0\n"
+        "vn 0.0 1.0 0.0\n"
+        "f 1//1 2//1 3//1\n"
+        "f 1//2 3//2 4//2\n";
+
 class utObjImportExport : public AbstractImportExportBase {
 protected:
     void SetUp() override {
@@ -134,53 +138,53 @@ protected:
         expScene->mMeshes = new aiMesh *[1];
         aiMesh *mesh = new aiMesh;
         mesh->mName.Set("Box01");
-        mesh->mNumVertices = 24;
-        mesh->mVertices = new aiVector3D[24];
-        ::memcpy(&mesh->mVertices->x, &VertComponents[0], sizeof(float) * 24 * 3);
+        mesh->mNumVertices = 8;
+        mesh->mVertices = new aiVector3D[8];
+        ::memcpy(&mesh->mVertices->x, &BoxCompactComponents[0], sizeof(float) * 8 * 3);
         mesh->mNumFaces = 6;
         mesh->mFaces = new aiFace[mesh->mNumFaces];
 
         mesh->mFaces[0].mNumIndices = 4;
         mesh->mFaces[0].mIndices = new unsigned int[mesh->mFaces[0].mNumIndices];
-        mesh->mFaces[0].mIndices[0] = 0;
-        mesh->mFaces[0].mIndices[1] = 1;
-        mesh->mFaces[0].mIndices[2] = 2;
-        mesh->mFaces[0].mIndices[3] = 3;
+        mesh->mFaces[0].mIndices[0] = 3;
+        mesh->mFaces[0].mIndices[1] = 2;
+        mesh->mFaces[0].mIndices[2] = 1;
+        mesh->mFaces[0].mIndices[3] = 0;
 
         mesh->mFaces[1].mNumIndices = 4;
         mesh->mFaces[1].mIndices = new unsigned int[mesh->mFaces[0].mNumIndices];
-        mesh->mFaces[1].mIndices[0] = 4;
+        mesh->mFaces[1].mIndices[0] = 1;
         mesh->mFaces[1].mIndices[1] = 5;
-        mesh->mFaces[1].mIndices[2] = 6;
-        mesh->mFaces[1].mIndices[3] = 7;
+        mesh->mFaces[1].mIndices[2] = 4;
+        mesh->mFaces[1].mIndices[3] = 0;
 
         mesh->mFaces[2].mNumIndices = 4;
         mesh->mFaces[2].mIndices = new unsigned int[mesh->mFaces[0].mNumIndices];
-        mesh->mFaces[2].mIndices[0] = 8;
-        mesh->mFaces[2].mIndices[1] = 9;
-        mesh->mFaces[2].mIndices[2] = 10;
-        mesh->mFaces[2].mIndices[3] = 11;
+        mesh->mFaces[2].mIndices[0] = 2;
+        mesh->mFaces[2].mIndices[1] = 6;
+        mesh->mFaces[2].mIndices[2] = 5;
+        mesh->mFaces[2].mIndices[3] = 1;
 
         mesh->mFaces[3].mNumIndices = 4;
         mesh->mFaces[3].mIndices = new unsigned int[mesh->mFaces[0].mNumIndices];
-        mesh->mFaces[3].mIndices[0] = 12;
-        mesh->mFaces[3].mIndices[1] = 13;
-        mesh->mFaces[3].mIndices[2] = 14;
-        mesh->mFaces[3].mIndices[3] = 15;
+        mesh->mFaces[3].mIndices[0] = 7;
+        mesh->mFaces[3].mIndices[1] = 6;
+        mesh->mFaces[3].mIndices[2] = 2;
+        mesh->mFaces[3].mIndices[3] = 3;
 
         mesh->mFaces[4].mNumIndices = 4;
         mesh->mFaces[4].mIndices = new unsigned int[mesh->mFaces[0].mNumIndices];
-        mesh->mFaces[4].mIndices[0] = 16;
-        mesh->mFaces[4].mIndices[1] = 17;
-        mesh->mFaces[4].mIndices[2] = 18;
-        mesh->mFaces[4].mIndices[3] = 19;
+        mesh->mFaces[4].mIndices[0] = 4;
+        mesh->mFaces[4].mIndices[1] = 7;
+        mesh->mFaces[4].mIndices[2] = 3;
+        mesh->mFaces[4].mIndices[3] = 0;
 
         mesh->mFaces[5].mNumIndices = 4;
         mesh->mFaces[5].mIndices = new unsigned int[mesh->mFaces[0].mNumIndices];
-        mesh->mFaces[5].mIndices[0] = 20;
-        mesh->mFaces[5].mIndices[1] = 21;
-        mesh->mFaces[5].mIndices[2] = 22;
-        mesh->mFaces[5].mIndices[3] = 23;
+        mesh->mFaces[5].mIndices[0] = 5;
+        mesh->mFaces[5].mIndices[1] = 6;
+        mesh->mFaces[5].mIndices[2] = 7;
+        mesh->mFaces[5].mIndices[3] = 4;
 
         expScene->mMeshes[0] = mesh;
 
@@ -248,6 +252,46 @@ TEST_F(utObjImportExport, obj_import_test) {
     delete expected;
 }
 
+TEST_F(utObjImportExport, sharedCornerTuplesAreCompact) {
+    Assimp::Importer importer;
+    const aiScene *scene = importer.ReadFileFromMemory(
+            ObjSharedCornersModel, strlen(ObjSharedCornersModel), 0);
+    ASSERT_NE(nullptr, scene);
+    ASSERT_EQ(scene->mNumMeshes, 1U);
+
+    const aiMesh *mesh = scene->mMeshes[0];
+    ASSERT_EQ(mesh->mNumVertices, 4U);
+    ASSERT_EQ(mesh->mNumFaces, 2U);
+    ASSERT_EQ(mesh->mFaces[0].mNumIndices, 3U);
+    ASSERT_EQ(mesh->mFaces[1].mNumIndices, 3U);
+
+    EXPECT_EQ(mesh->mFaces[0].mIndices[0], 0U);
+    EXPECT_EQ(mesh->mFaces[0].mIndices[1], 1U);
+    EXPECT_EQ(mesh->mFaces[0].mIndices[2], 2U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[0], 0U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[1], 2U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[2], 3U);
+    EXPECT_EQ(mesh->mVertices[3], aiVector3D(0.0f, 1.0f, 0.0f));
+}
+
+TEST_F(utObjImportExport, samePositionWithDifferentNormalsRemainsSplit) {
+    Assimp::Importer importer;
+    const aiScene *scene = importer.ReadFileFromMemory(
+            ObjDistinctNormalsModel, strlen(ObjDistinctNormalsModel), 0);
+    ASSERT_NE(nullptr, scene);
+    ASSERT_EQ(scene->mNumMeshes, 1U);
+
+    const aiMesh *mesh = scene->mMeshes[0];
+    ASSERT_TRUE(mesh->HasNormals());
+    EXPECT_EQ(mesh->mNumVertices, 6U);
+    EXPECT_EQ(mesh->mNumFaces, 2U);
+    EXPECT_FLOAT_EQ(mesh->mNormals[0].z, 1.0f);
+    EXPECT_FLOAT_EQ(mesh->mNormals[3].y, 1.0f);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[0], 3U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[1], 4U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[2], 5U);
+}
+
 TEST_F(utObjImportExport, issue1111_no_mat_name_Test) {
     const aiScene *scene = m_im->ReadFileFromMemory((void *)ObjModel_Issue1111, strlen(ObjModel_Issue1111), 0);
     EXPECT_NE(nullptr, scene);
@@ -293,9 +337,18 @@ TEST_F(utObjImportExport, only_a_part_of_vertex_colors_Test) {
 
     EXPECT_EQ(scene->mNumMeshes, 1U);
     const aiMesh *const mesh = scene->mMeshes[0];
-    EXPECT_EQ(mesh->mNumVertices, 9U);
+    EXPECT_EQ(mesh->mNumVertices, 5U);
     EXPECT_EQ(mesh->mNumFaces, 3U);
     EXPECT_TRUE(mesh->HasVertexColors(0));
+    EXPECT_EQ(mesh->mFaces[0].mIndices[0], 0U);
+    EXPECT_EQ(mesh->mFaces[0].mIndices[1], 1U);
+    EXPECT_EQ(mesh->mFaces[0].mIndices[2], 2U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[0], 0U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[1], 3U);
+    EXPECT_EQ(mesh->mFaces[1].mIndices[2], 2U);
+    EXPECT_EQ(mesh->mFaces[2].mIndices[0], 1U);
+    EXPECT_EQ(mesh->mFaces[2].mIndices[1], 4U);
+    EXPECT_EQ(mesh->mFaces[2].mIndices[2], 3U);
 
     const aiVector3D *const vertices = mesh->mVertices;
     const aiColor4D *const colors = mesh->mColors[0];
@@ -305,18 +358,10 @@ TEST_F(utObjImportExport, only_a_part_of_vertex_colors_Test) {
     EXPECT_EQ(aiColor4D(0.0f, 0.0f, 1.0f, 1.0f), colors[1]);
     EXPECT_EQ(aiVector3D(0.0f, 1.0f, 0.0f), vertices[2]);
     EXPECT_EQ(aiColor4D(0.0f, 0.0f, 0.0f, 1.0f), colors[2]);
-    EXPECT_EQ(aiVector3D(0.0f, 0.0f, 0.0f), vertices[3]);
-    EXPECT_EQ(aiColor4D(0.0f, 0.0f, 0.0f, 1.0f), colors[3]);
-    EXPECT_EQ(aiVector3D(1.0f, 0.0f, 0.0f), vertices[4]);
-    EXPECT_EQ(aiColor4D(1.0f, 0.6f, 0.3f, 1.0f), colors[4]);
-    EXPECT_EQ(aiVector3D(0.0f, 1.0f, 0.0f), vertices[5]);
-    EXPECT_EQ(aiColor4D(0.0f, 0.0f, 0.0f, 1.0f), colors[5]);
-    EXPECT_EQ(aiVector3D(0.0f, 0.0f, 1.0f), vertices[6]);
-    EXPECT_EQ(aiColor4D(0.0f, 0.0f, 1.0f, 1.0f), colors[6]);
-    EXPECT_EQ(aiVector3D(1.0f, 1.0f, 0.0f), vertices[7]);
-    EXPECT_EQ(aiColor4D(0.0f, 0.0f, 0.0f, 1.0f), colors[7]);
-    EXPECT_EQ(aiVector3D(1.0f, 0.0f, 0.0f), vertices[8]);
-    EXPECT_EQ(aiColor4D(1.0f, 0.6f, 0.3f, 1.0f), colors[8]);
+    EXPECT_EQ(aiVector3D(1.0f, 0.0f, 0.0f), vertices[3]);
+    EXPECT_EQ(aiColor4D(1.0f, 0.6f, 0.3f, 1.0f), colors[3]);
+    EXPECT_EQ(aiVector3D(1.0f, 1.0f, 0.0f), vertices[4]);
+    EXPECT_EQ(aiColor4D(0.0f, 0.0f, 0.0f, 1.0f), colors[4]);
 
 #ifndef ASSIMP_BUILD_NO_EXPORT
     ::Assimp::Exporter exporter;

@@ -1,0 +1,52 @@
+== obj-baseline (10000, /home/dev/feedback/uid74575/build-baseline/bin) ==
+checkpoint index=1 elapsed_ms=5.969 rss_kb=10740 vertices=24 faces=6 channels=0
+checkpoint index=1000 elapsed_ms=407.306 rss_kb=27144 vertices=24 faces=6 channels=0
+checkpoint index=10000 elapsed_ms=3837.682 rss_kb=27144 vertices=24 faces=6 channels=0
+FINAL count=10000 total_ms=3837.750 maxrss_kb=27124 last_vertices=24 last_faces=6 last_channels=0
+checkpoint index=1 elapsed_ms=6.148 rss_kb=10776 vertices=24 faces=6 channels=0
+checkpoint index=1000 elapsed_ms=173.069 rss_kb=27180 vertices=24 faces=6 channels=0
+checkpoint index=10000 elapsed_ms=2112.790 rss_kb=27180 vertices=24 faces=6 channels=0
+FINAL count=10000 total_ms=2112.864 maxrss_kb=27096 last_vertices=24 last_faces=6 last_channels=0
+checkpoint index=1 elapsed_ms=5.696 rss_kb=10752 vertices=24 faces=6 channels=0
+checkpoint index=1000 elapsed_ms=166.026 rss_kb=27156 vertices=24 faces=6 channels=0
+checkpoint index=10000 elapsed_ms=1671.930 rss_kb=27156 vertices=24 faces=6 channels=0
+FINAL count=10000 total_ms=1672.024 maxrss_kb=27072 last_vertices=24 last_faces=6 last_channels=0
+== obj-fixed (10000, /home/dev/feedback/uid74585/build/bin) ==
+checkpoint index=1 elapsed_ms=5.761 rss_kb=10776 vertices=8 faces=6 channels=0
+checkpoint index=1000 elapsed_ms=167.150 rss_kb=27180 vertices=8 faces=6 channels=0
+checkpoint index=10000 elapsed_ms=1573.933 rss_kb=27180 vertices=8 faces=6 channels=0
+FINAL count=10000 total_ms=1574.007 maxrss_kb=27096 last_vertices=8 last_faces=6 last_channels=0
+checkpoint index=1 elapsed_ms=6.377 rss_kb=10776 vertices=8 faces=6 channels=0
+checkpoint index=1000 elapsed_ms=167.238 rss_kb=27180 vertices=8 faces=6 channels=0
+checkpoint index=10000 elapsed_ms=1494.487 rss_kb=27180 vertices=8 faces=6 channels=0
+FINAL count=10000 total_ms=1494.564 maxrss_kb=27096 last_vertices=8 last_faces=6 last_channels=0
+checkpoint index=1 elapsed_ms=6.245 rss_kb=10772 vertices=8 faces=6 channels=0
+checkpoint index=1000 elapsed_ms=162.113 rss_kb=27176 vertices=8 faces=6 channels=0
+checkpoint index=10000 elapsed_ms=1551.399 rss_kb=27176 vertices=8 faces=6 channels=0
+FINAL count=10000 total_ms=1551.468 maxrss_kb=27092 last_vertices=8 last_faces=6 last_channels=0
+== amf-baseline (1000, /home/dev/feedback/uid74575/build-baseline/bin) ==
+checkpoint index=1 elapsed_ms=0.580 rss_kb=10876 vertices=4 faces=4 channels=0
+checkpoint index=1000 elapsed_ms=218.596 rss_kb=21312 vertices=4 faces=4 channels=0
+FINAL count=1000 total_ms=218.667 maxrss_kb=21156 last_vertices=4 last_faces=4 last_channels=0
+checkpoint index=1 elapsed_ms=0.218 rss_kb=10852 vertices=4 faces=4 channels=0
+checkpoint index=1000 elapsed_ms=24.579 rss_kb=21288 vertices=4 faces=4 channels=0
+FINAL count=1000 total_ms=24.627 maxrss_kb=21196 last_vertices=4 last_faces=4 last_channels=0
+checkpoint index=1 elapsed_ms=0.156 rss_kb=10836 vertices=4 faces=4 channels=0
+checkpoint index=1000 elapsed_ms=23.874 rss_kb=21272 vertices=4 faces=4 channels=0
+FINAL count=1000 total_ms=23.921 maxrss_kb=21180 last_vertices=4 last_faces=4 last_channels=0
+== amf-fixed (1000, /home/dev/feedback/uid74585/build/bin) ==
+checkpoint index=1 elapsed_ms=0.202 rss_kb=10860 vertices=4 faces=4 channels=0
+checkpoint index=1000 elapsed_ms=19.982 rss_kb=10872 vertices=4 faces=4 channels=0
+FINAL count=1000 total_ms=20.029 maxrss_kb=10772 last_vertices=4 last_faces=4 last_channels=0
+checkpoint index=1 elapsed_ms=0.177 rss_kb=10800 vertices=4 faces=4 channels=0
+checkpoint index=1000 elapsed_ms=19.744 rss_kb=10812 vertices=4 faces=4 channels=0
+FINAL count=1000 total_ms=19.792 maxrss_kb=10712 last_vertices=4 last_faces=4 last_channels=0
+checkpoint index=1 elapsed_ms=0.160 rss_kb=10852 vertices=4 faces=4 channels=0
+checkpoint index=1000 elapsed_ms=20.370 rss_kb=10864 vertices=4 faces=4 channels=0
+FINAL count=1000 total_ms=20.418 maxrss_kb=10700 last_vertices=4 last_faces=4 last_channels=0
+== bvh-fixed (10000, /home/dev/feedback/uid74585/build/bin) ==
+checkpoint index=1 elapsed_ms=0.419 rss_kb=10772 vertices=48 faces=16 channels=2
+checkpoint index=1000 elapsed_ms=196.266 rss_kb=10780 vertices=48 faces=16 channels=2
+checkpoint index=10000 elapsed_ms=1792.264 rss_kb=10780 vertices=48 faces=16 channels=2
+FINAL count=10000 total_ms=1792.337 maxrss_kb=10620 last_vertices=48 last_faces=16 last_channels=2
+DONE

@@ -42,7 +42,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "UnitTestPCH.h"
 
 #include <assimp/postprocess.h>
+#include <assimp/scene.h>
 #include <assimp/Importer.hpp>
+#include <cstring>
 
 using namespace Assimp;
 
@@ -71,4 +73,49 @@ TEST_F(utBVHImportExport, importBoxingToes) {
     Assimp::Importer importer;
     const aiScene *scene = importer.ReadFile(ASSIMP_TEST_MODELS_DIR "/BVH/Boxing_Toes.bvh", aiProcess_ValidateDataStructure);
     ASSERT_NE(nullptr, scene);
+}
+
+namespace {
+
+constexpr char kReusedImporterBvh[] = R"BVH(
+HIERARCHY
+ROOT Root
+{
+	OFFSET 0.0 0.0 0.0
+	CHANNELS 6 Xposition Yposition Zposition Zrotation Yrotation Xrotation
+	JOINT Child
+	{
+		OFFSET 1.0 0.0 0.0
+		CHANNELS 3 Zrotation Yrotation Xrotation
+		End Site
+		{
+			OFFSET 0.0 1.0 0.0
+		}
+	}
+}
+MOTION
+Frames: 4
+Frame Time: 0.033333
+0 0 0 0 0 0 0 0 0
+1 0 0 0 0 0 0 0 0
+2 0 0 0 0 0 0 0 0
+3 0 0 0 0 0 0 0 0
+)BVH";
+
+} // namespace
+
+TEST_F(utBVHImportExport, reusedImporterDoesNotAccumulateNodes) {
+    Assimp::Importer importer;
+    const size_t modelLength = std::strlen(kReusedImporterBvh);
+
+    for (unsigned int iteration = 0; iteration < 8; ++iteration) {
+        const aiScene *scene = importer.ReadFileFromMemory(
+                kReusedImporterBvh, modelLength, 0, "bvh");
+        ASSERT_NE(scene, nullptr) << importer.GetErrorString();
+        ASSERT_EQ(scene->mNumAnimations, 1u);
+        EXPECT_EQ(scene->mAnimations[0]->mNumChannels, 2u);
+        ASSERT_EQ(scene->mNumMeshes, 1u);
+        EXPECT_EQ(scene->mMeshes[0]->mNumVertices, 48u);
+        EXPECT_EQ(scene->mMeshes[0]->mNumFaces, 16u);
+    }
 }

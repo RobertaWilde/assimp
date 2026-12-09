@@ -102,6 +102,14 @@ const aiImporterDesc *BVHLoader::GetInfo() const {
 void BVHLoader::InternReadFile(const std::string &pFile, aiScene *pScene, IOSystem *pIOHandler) {
     mFileName = pFile;
 
+    // The loader instance is reused by Importer across files. All per-file
+    // parsing state must be reset; otherwise ReadMotion and CreateAnimation
+    // process joints from previous imports and accumulate animation data.
+    mNodes.clear();
+    mLine = 1;
+    mAnimTickDuration = 0.0f;
+    mAnimNumFrames = 0;
+
     // read file into memory
     std::unique_ptr<IOStream> file(pIOHandler->Open(pFile));
     if (file == nullptr) {
@@ -118,7 +126,6 @@ void BVHLoader::InternReadFile(const std::string &pFile, aiScene *pScene, IOSyst
 
     // start reading
     mReader = mBuffer.begin();
-    mLine = 1;
     ReadStructure(pScene);
 
     if (!noSkeletonMesh) {

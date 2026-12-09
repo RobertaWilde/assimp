@@ -43,6 +43,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "UnitTestPCH.h"
 
 #include <assimp/postprocess.h>
+#include <assimp/scene.h>
 #include <assimp/Importer.hpp>
 
 using namespace Assimp;
@@ -132,4 +133,17 @@ TEST_F(utAMFImportExport, importAMFWithMatFromFileTest) {
     Assimp::Importer importer;
     const aiScene *scene = importer.ReadFile(ASSIMP_TEST_MODELS_DIR "/AMF/test_with_mat.amf", aiProcess_ValidateDataStructure);
     EXPECT_NE(nullptr, scene);
+}
+
+TEST_F(utAMFImportExport, reusedImporterDoesNotLeakXmlParser) {
+    Assimp::Importer importer;
+    const std::string modelPath = std::string(ASSIMP_TEST_MODELS_DIR) + "/AMF/test1.amf";
+
+    for (unsigned int iteration = 0; iteration < 100; ++iteration) {
+        const aiScene *scene = importer.ReadFile(modelPath.c_str(), aiProcess_ValidateDataStructure);
+        ASSERT_NE(scene, nullptr) << importer.GetErrorString();
+        ASSERT_EQ(scene->mNumMeshes, 1u);
+        EXPECT_EQ(scene->mMeshes[0]->mNumVertices, 4u);
+        EXPECT_EQ(scene->mMeshes[0]->mNumFaces, 4u);
+    }
 }

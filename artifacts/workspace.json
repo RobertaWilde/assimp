@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid74585",
+  "B": "/home/dev/feedback/uid74585",
+  "sha": "ed55c9ef9c4ef6a6d749e3c20cfd2d471f216024",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "assimp",
+    "repo": "assimp",
+    "sha": "ed55c9ef9c4ef6a6d749e3c20cfd2d471f216024"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "assimp",
+    "cloneUrl": "https://github.com/RobertaWilde/assimp.git"
+  },
+  "at": "2026-12-09T07:59:32.449Z"
+}

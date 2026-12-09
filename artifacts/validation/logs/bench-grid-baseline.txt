@@ -1,0 +1,2 @@
+checkpoint index=1 elapsed_ms=61.759 rss_kb=69276 vertices=1000000 faces=250000 channels=0
+FINAL count=1 total_ms=61.852 maxrss_kb=90148 last_vertices=1000000 last_faces=250000 last_channels=0

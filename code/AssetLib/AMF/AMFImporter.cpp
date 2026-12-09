@@ -82,13 +82,11 @@ void AMFImporter::Clear() {
 }
 
 AMFImporter::AMFImporter() AI_NO_EXCEPT :
-        mNodeElement_Cur(nullptr),
-        mXmlParser(nullptr) {
+        mNodeElement_Cur(nullptr) {
     // empty
 }
 
 AMFImporter::~AMFImporter() {
-    delete mXmlParser;
     // Clear() is accounting if data already is deleted. So, just check again if all data is deleted.
     Clear();
 }
@@ -242,10 +240,9 @@ void AMFImporter::ParseFile(const std::string &pFile, IOSystem *pIOHandler) {
         throw DeadlyImportError("Failed to open AMF file ", pFile, ".");
     }
 
-    mXmlParser = new XmlParser();
+    mXmlParser = std::make_unique<XmlParser>();
     if (!mXmlParser->parse(file.get())) {
-        delete mXmlParser;
-        mXmlParser = nullptr;
+        mXmlParser.reset();
         throw DeadlyImportError("Failed to create XML reader for file ", pFile, ".");
     }
 

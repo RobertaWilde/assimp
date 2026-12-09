@@ -1,0 +1,2 @@
+checkpoint index=1 elapsed_ms=0.224 rss_kb=10712 vertices=48 faces=16 channels=2
+FAIL index=2 path=.repro/assets/batch/bvh/asset_00002.bvh error=.repro/assets/batch/bvh/asset_00002.bvh:23 - Unexpected end of file while trying to read a float

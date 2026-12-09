@@ -1,0 +1,6 @@
+base1 FINAL count=1 total_ms=75.137 maxrss_kb=89940 last_vertices=1000000 last_faces=250000 last_channels=0
+fixed1 FINAL count=1 total_ms=66.494 maxrss_kb=83332 last_vertices=251001 last_faces=250000 last_channels=0
+base2 FINAL count=1 total_ms=72.705 maxrss_kb=90216 last_vertices=1000000 last_faces=250000 last_channels=0
+fixed2 FINAL count=1 total_ms=78.631 maxrss_kb=83236 last_vertices=251001 last_faces=250000 last_channels=0
+base3 FINAL count=1 total_ms=92.079 maxrss_kb=90128 last_vertices=1000000 last_faces=250000 last_channels=0
+fixed3 FINAL count=1 total_ms=90.702 maxrss_kb=83236 last_vertices=251001 last_faces=250000 last_channels=0

@@ -60,6 +60,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <assimp/MathFunctions.h>
 
 // Header files, stdlib.
+#include <memory>
 #include <set>
 
 namespace Assimp {
@@ -299,7 +300,7 @@ private:
 private:
     AMFNodeElementBase *mNodeElement_Cur; ///< Current element.
     std::list<AMFNodeElementBase *> mNodeElement_List; ///< All elements of scene graph.
-    XmlParser *mXmlParser;
+    std::unique_ptr<XmlParser> mXmlParser;
     std::string mUnit;
     std::string mVersion;
     std::list<SPP_Material> mMaterial_Converted; ///< List of converted materials for postprocessing step.

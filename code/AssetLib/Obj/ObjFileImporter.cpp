@@ -73,6 +73,79 @@ namespace Assimp {
 
 using namespace std;
 
+namespace {
+
+constexpr unsigned int kInvalidObjVertexIndex = ~0u;
+
+// OBJ position-only meshes reference the same v entry from multiple face corners.
+// Build one aiMesh vertex per used source position and remap face indices.
+void createCompactPositionVertices(const ObjFile::Model *model, ObjFile::Mesh *objMesh, aiMesh *mesh) {
+    std::vector<unsigned int> compactIndex(model->mVertices.size(), kInvalidObjVertexIndex);
+    unsigned int usedVertexCount = 0;
+    for (const ObjFile::Face *sourceFace : objMesh->mFaces) {
+        if (sourceFace == nullptr) {
+            continue;
+        }
+        for (size_t cornerIndex = 0; cornerIndex < sourceFace->mVertices.size(); ++cornerIndex) {
+            const unsigned int sourceVertex = sourceFace->mVertices[cornerIndex];
+            if (sourceVertex >= model->mVertices.size()) {
+                throw DeadlyImportError("OBJ: vertex index out of range");
+            }
+            if (compactIndex[sourceVertex] == kInvalidObjVertexIndex) {
+                compactIndex[sourceVertex] = 0;
+                ++usedVertexCount;
+            }
+        }
+    }
+
+    if (usedVertexCount == 0) {
+        throw DeadlyImportError("OBJ: no vertices");
+    }
+    if (usedVertexCount > AI_MAX_VERTICES) {
+        throw DeadlyImportError("OBJ: Too many vertices");
+    }
+
+    mesh->mNumVertices = usedVertexCount;
+    mesh->mVertices = new aiVector3D[usedVertexCount];
+
+    if (!model->mVertexColors.empty()) {
+        mesh->mColors[0] = new aiColor4D[usedVertexCount];
+    }
+
+    unsigned int compactVertex = 0;
+    for (unsigned int sourceVertex = 0; sourceVertex < model->mVertices.size(); ++sourceVertex) {
+        if (compactIndex[sourceVertex] == kInvalidObjVertexIndex) {
+            continue;
+        }
+
+        compactIndex[sourceVertex] = compactVertex;
+        mesh->mVertices[compactVertex] = model->mVertices[sourceVertex];
+        if (mesh->mColors[0] != nullptr) {
+            mesh->mColors[0][compactVertex] = aiColor4D(0.0f, 0.0f, 0.0f, 1.0f);
+            if (sourceVertex < model->mVertexColors.size()) {
+                const aiVector3D &color = model->mVertexColors[sourceVertex];
+                mesh->mColors[0][compactVertex] = aiColor4D(color.x, color.y, color.z, 1.0f);
+            }
+        }
+        ++compactVertex;
+    }
+
+    unsigned int outputFaceIndex = 0;
+    for (const ObjFile::Face *sourceFace : objMesh->mFaces) {
+        if (sourceFace == nullptr) {
+            continue;
+        }
+
+        aiFace &destinationFace = mesh->mFaces[outputFaceIndex++];
+        for (size_t cornerIndex = 0; cornerIndex < sourceFace->mVertices.size(); ++cornerIndex) {
+            const unsigned int sourceVertex = sourceFace->mVertices[cornerIndex];
+            destinationFace.mIndices[cornerIndex] = compactIndex[sourceVertex];
+        }
+    }
+}
+
+} // namespace
+
 // ------------------------------------------------------------------------------------------------
 //  Default constructor
 ObjFileImporter::ObjFileImporter() : mAbsPath(std::string(1, DefaultIOSystem().getOsSeparator())) {
@@ -408,6 +481,16 @@ void ObjFileImporter::createVertexArray(const ObjFile::Model *model, const ObjFi
     // Get the current mesh
     ObjFile::Mesh *objMesh = model->mMeshes[meshIndex];
     if (nullptr == objMesh || objMesh->mNumIndices < 1) {
+        return;
+    }
+
+    const bool hasNormalData = !model->mNormals.empty() && objMesh->mHasNormals;
+    const bool hasTextureCoordinateData = !model->mTextureCoord.empty() && objMesh->mUVCoordinates[0] != 0;
+    const bool positionOnlyMesh =
+            (mesh->mPrimitiveTypes & (aiPrimitiveType_LINE | aiPrimitiveType_POINT)) == 0 &&
+            !hasNormalData && !hasTextureCoordinateData;
+    if (positionOnlyMesh) {
+        createCompactPositionVertices(model, objMesh, mesh);
         return;
     }
 
