@@ -192,6 +192,7 @@ endif()
 
 SET( MATERIAL
   unit/utMaterialSystem.cpp
+  unit/utMaterialReferenceIntegrity.cpp
 )
 
 SET( MATH
@@ -308,6 +309,15 @@ IF (ASSIMP_WARNINGS_AS_ERRORS)
 ENDIF()
 
 target_link_libraries( unit assimp ${platform_libs} )
+
+# Standalone overhead gate for the material reference integrity component.
+# Not part of the gtest run because timing thresholds are machine dependent;
+# it encodes the 1.10x budget and exits non-zero when it is missed.
+add_executable( material_reference_integrity_bench
+    unit/MaterialReferenceIntegrityBench.cpp
+)
+target_link_libraries( material_reference_integrity_bench assimp ${platform_libs} )
+TARGET_USE_COMMON_OUTPUT_DIRECTORY( material_reference_integrity_bench )
 
 add_subdirectory(headercheck)
 

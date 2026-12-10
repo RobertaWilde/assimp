@@ -66,6 +66,7 @@ class Importer;
 class IOStream;
 class IOSystem;
 class ProgressHandler;
+struct MaterialReferenceReport;
 
 // =======================================================================
 // Plugin development
@@ -528,6 +529,25 @@ public:
      *
      * @return Current scene or nullptr if there is currently no scene loaded */
     const aiScene *GetScene() const;
+
+    // -------------------------------------------------------------------
+    /** @brief Returns the material reference integrity report produced by the
+     *  built-in post-import check.
+     *
+     *  The check runs after scene preprocessing for every successful
+     *  #ReadFile / #ReadFileFromMemory call unless
+     *  #AI_CONFIG_IMPORT_MATERIAL_REFERENCE_CHECK is set to 0. The report
+     *  pinpoints missing textures, cyclic and duplicate references with
+     *  material index/name, texture semantic, slot and raw/resolved paths.
+     *  The same findings are emitted through the active logger.
+     *
+     *  @return Report for the last import, or nullptr when the check was
+     *  disabled or no scene is currently loaded. The pointer stays valid
+     *  until the next ReadFile() call or Importer destruction; the report
+     *  owns its string data and remains valid after FreeScene().
+     *  @see Assimp::ValidateMaterialReferences
+     */
+    const MaterialReferenceReport *GetMaterialReferenceReport() const;
 
     // -------------------------------------------------------------------
     /** Returns the scene loaded by the last successful call to ReadFile()

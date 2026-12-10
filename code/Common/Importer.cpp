@@ -71,6 +71,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <assimp/BaseImporter.h>
 #include <assimp/GenericProperty.h>
+#include <assimp/MaterialReferenceIntegrity.h>
 #include <assimp/MemoryIOWrapper.h>
 #include <assimp/Profiler.h>
 #include <assimp/TinyFormatter.h>
@@ -104,6 +105,70 @@ namespace Assimp {
 
 using namespace Assimp;
 using namespace Assimp::Intern;
+
+namespace {
+
+std::string MaterialReferenceBaseDirectory(const std::string &sourceFile) {
+    const size_t separator = sourceFile.find_last_of("/\\");
+    if (separator == std::string::npos) {
+        return std::string();
+    }
+    return sourceFile.substr(0, separator);
+}
+
+void LogMaterialReferenceReport(const Assimp::MaterialReferenceReport &report) {
+    for (const Assimp::MaterialReferenceIssue &issue : report.issues) {
+        switch (issue.severity) {
+        case Assimp::MaterialReferenceSeverity::Error:
+            ASSIMP_LOG_ERROR(issue.message);
+            break;
+        case Assimp::MaterialReferenceSeverity::Warning:
+            ASSIMP_LOG_WARN(issue.message);
+            break;
+        case Assimp::MaterialReferenceSeverity::Info:
+        default:
+            ASSIMP_LOG_INFO(issue.message);
+            break;
+        }
+    }
+}
+
+/// Runs the read-only material reference integrity component after a successful
+/// import. Any failure inside the checker is contained so diagnostics can
+/// never turn a successful import into a failure.
+void RunMaterialReferenceIntegrityCheck(ImporterPimpl *pimpl, const std::string &sourceFile, bool enabled) {
+    if (!enabled || pimpl == nullptr || pimpl->mScene == nullptr) {
+        return;
+    }
+    try {
+        std::string baseDirectory = MaterialReferenceBaseDirectory(sourceFile);
+        if (sourceFile.compare(0, AI_MEMORYIO_MAGIC_FILENAME_LENGTH, AI_MEMORYIO_MAGIC_FILENAME) == 0) {
+            // ReadFileFromMemory has no real source directory.
+            baseDirectory.clear();
+        }
+        Assimp::MaterialReferenceOptions options;
+        Assimp::MaterialReferenceReport report = Assimp::ValidateMaterialReferencesWithIOSystem(
+                pimpl->mScene, baseDirectory, pimpl->mIOHandler, options);
+        LogMaterialReferenceReport(report);
+        if (report.referencesSeen > 0 &&
+            (report.missingReferences > 0 || report.cycles > 0 || report.duplicateGroups > 0 ||
+             report.indexCapped || report.corrupted)) {
+            ASSIMP_LOG_INFO("Material reference integrity summary: ",
+                    static_cast<unsigned long long>(report.referencesSeen), " reference(s), ",
+                    static_cast<unsigned long long>(report.missingReferences), " unresolved, ",
+                    static_cast<unsigned long long>(report.cycles), " cycle(s), ",
+                    static_cast<unsigned long long>(report.duplicateGroups), " duplicate group(s)");
+        }
+        pimpl->mMaterialReferenceReport =
+                std::make_shared<Assimp::MaterialReferenceReport>(std::move(report));
+    } catch (const std::exception &error) {
+        ASSIMP_LOG_DEBUG("Material reference integrity check failed and was ignored: ", error.what());
+    } catch (...) {
+        ASSIMP_LOG_DEBUG("Material reference integrity check failed with an unknown exception and was ignored");
+    }
+}
+
+} // namespace
 
 // ------------------------------------------------------------------------------------------------
 // Intern::AllocateFromAssimpHeap serves as abstract base class. It overrides
@@ -425,6 +490,13 @@ const aiScene* Importer::GetScene() const {
 }
 
 // ------------------------------------------------------------------------------------------------
+const MaterialReferenceReport* Importer::GetMaterialReferenceReport() const {
+    ai_assert(nullptr != pimpl);
+
+    return pimpl->mMaterialReferenceReport.get();
+}
+
+// ------------------------------------------------------------------------------------------------
 // Orphan the current scene and return it.
 aiScene* Importer::GetOrphanedScene() {
     ai_assert(nullptr != pimpl);
@@ -592,6 +664,9 @@ const aiScene* Importer::ReadFile( const char* _pFile, unsigned int pFlags) {
     ASSIMP_BEGIN_EXCEPTION_REGION();
     const std::string pFile(_pFile);
 
+    // A report belongs to exactly one import attempt.
+    pimpl->mMaterialReferenceReport.reset();
+
     // ----------------------------------------------------------------------
     // Put a large try block around everything to catch all std::exception's
     // that might be thrown by STL containers or by new().
@@ -751,6 +826,11 @@ const aiScene* Importer::ReadFile( const char* _pFile, unsigned int pFlags) {
 
             // Ensure that the validation process won't be called twice
             ApplyPostProcessing(pFlags & (~aiProcess_ValidateDataStructure));
+
+            // Material reference integrity: precise diagnostics for missing,
+            // cyclic and duplicate texture references. Read-only and bounded.
+            RunMaterialReferenceIntegrityCheck(pimpl, pFile,
+                    GetPropertyInteger(AI_CONFIG_IMPORT_MATERIAL_REFERENCE_CHECK, 1) != 0);
         }
         // if failed, extract the error string
         else if( !pimpl->mScene) {

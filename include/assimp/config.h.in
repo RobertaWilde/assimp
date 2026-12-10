@@ -78,6 +78,23 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     "GLOB_MEASURE_TIME"
 
 // ---------------------------------------------------------------------------
+/** @brief Run the material reference integrity check after importing.
+ *
+ *  When enabled (the default), the import pipeline validates every material
+ *  texture reference with Assimp::ValidateMaterialReferences: missing texture
+ *  files, invalid embedded texture indices, cyclic reference chains and
+ *  duplicate references are logged with exact material/slot/path locations and
+ *  the full report is available via Assimp::Importer::GetMaterialReferenceReport.
+ *
+ *  The check is read-only, bounded and never changes the imported scene. Set
+ *  to 0 to disable it.
+ *
+ * Property type: bool (integer). Default value: true (1).
+ */
+#define AI_CONFIG_IMPORT_MATERIAL_REFERENCE_CHECK \
+    "IMPORT_MATERIAL_REFERENCE_CHECK"
+
+// ---------------------------------------------------------------------------
 /** @brief Global setting to disable generation of skeleton dummy meshes
  *
  * Skeleton dummy meshes are generated as a visualization aid in cases which

@@ -45,6 +45,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define INCLUDED_AI_IMPORTER_H
 
 #include <exception>
+#include <memory>
 #include <map>
 #include <vector>
 #include <string>
@@ -58,6 +59,7 @@ namespace Assimp {
     class BaseImporter;
     class BaseProcess;
     class SharedPostProcessInfo;
+    struct MaterialReferenceReport;
 
 
 //! @cond never
@@ -96,6 +98,10 @@ public:
 
     /** The imported data, if ReadFile() was successful, nullptr otherwise. */
     aiScene* mScene;
+
+    /** Material reference integrity report for the last successful import.
+     *  Shared ownership keeps the forward-declared report type usable here. */
+    std::shared_ptr<MaterialReferenceReport> mMaterialReferenceReport;
 
     /** The error description, if there was one. In the case of an exception,
      *  mException will carry the full details. */
@@ -141,6 +147,7 @@ inline ImporterPimpl::ImporterPimpl() AI_NO_EXCEPT :
         mImporter(),
         mPostProcessingSteps(),
         mScene( nullptr ),
+        mMaterialReferenceReport(),
         mErrorString(),
         mException(),
         mIntProperties(),

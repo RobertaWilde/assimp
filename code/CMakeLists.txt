@@ -480,6 +480,7 @@ endif()
 SET( MaterialSystem_SRCS
   Material/MaterialSystem.cpp
   Material/MaterialSystem.h
+  Material/MaterialReferenceIntegrity.cpp
 )
 SOURCE_GROUP( MaterialSystem FILES ${MaterialSystem_SRCS})
 

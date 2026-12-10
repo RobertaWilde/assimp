@@ -56,6 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <iostream>
 #include <algorithm>
+#include <mutex>
 
 #ifndef ASSIMP_BUILD_SINGLETHREADED
 #include <mutex>
@@ -402,8 +403,16 @@ DefaultLogger::~DefaultLogger() {
 void DefaultLogger::WriteToStreams(const char *message, ErrorSeverity ErrorSev) {
     ai_assert(nullptr != message);
 
+    // The repeat-deduplication state (lastMsg/lastLen/noRepeatMsg) and the
+    // stream writes are shared by all importer threads. A function-local mutex
+    // is always available: the file-scope loggerMutex and m_arrayMutex are
+    // compiled out in ASSIMP_BUILD_SINGLETHREADED builds (the default in this
+    // snapshot), so concurrent imports must serialize here to stay race-free.
+    static std::mutex s_writeMutex;
+    std::lock_guard<std::mutex> writeLock(s_writeMutex);
+
 #ifndef ASSIMP_BUILD_SINGLETHREADED
-    std::lock_guard<std::mutex> lock(m_arrayMutex);
+    std::lock_guard<std::mutex> arrayLock(m_arrayMutex);
 #endif
 
     // Check whether this is a repeated message
