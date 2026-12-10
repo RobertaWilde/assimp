@@ -236,6 +236,13 @@ public:
     aiScene* GetImport(unsigned int which);
 
     // -------------------------------------------------------------------
+    /** Get the rejection reason for a load request that failed.
+     *  @param which LRWC returned by AddLoadRequest().
+     *  @param error Receives the importer error string.
+     *  @return true if the request has completed and failed. */
+    bool GetLoadError(unsigned int which, std::string &error) const;
+
+    // -------------------------------------------------------------------
     /** Waits until all scenes have been loaded. This returns
      *  immediately if no scenes are queued.*/
     void LoadAll();

@@ -106,3 +106,44 @@ TEST_F(BatchLoaderTest, polledSceneOwnershipIsTransferred) {
     // One duplicate request remains, but ownership transferred on the first poll.
     delete scene;
 }
+
+TEST_F(BatchLoaderTest, failedRequestDoesNotAbortRemainingRequests) {
+    static const char obj[] =
+            "o triangle\n"
+            "v 0 0 0\n"
+            "v 1 0 0\n"
+            "v 0 1 0\n"
+            "f 1 2 3\n";
+
+    class MixedIOSystem final : public TestIOSystem {
+    public:
+        IOStream *Open(const char *path, const char *) override {
+            if (std::string(path) == "bad.obj") {
+                return nullptr;
+            }
+            return new MemoryIOStream(reinterpret_cast<const uint8_t *>(obj), sizeof(obj) - 1);
+        }
+
+        void Close(IOStream *stream) override {
+            delete stream;
+        }
+    };
+
+    MixedIOSystem io;
+    BatchLoader loader(&io);
+    const unsigned int bad = loader.AddLoadRequest("bad.obj");
+    const unsigned int good = loader.AddLoadRequest("good.obj");
+
+    EXPECT_NO_THROW(loader.LoadAll());
+
+    std::string error;
+    EXPECT_TRUE(loader.GetLoadError(bad, error));
+    EXPECT_FALSE(error.empty());
+    EXPECT_EQ(nullptr, loader.GetImport(bad));
+
+    aiScene *scene = loader.GetImport(good);
+    ASSERT_NE(nullptr, scene);
+    ASSERT_EQ(1u, scene->mNumMeshes);
+    EXPECT_EQ(3u, scene->mMeshes[0]->mNumVertices);
+    delete scene;
+}

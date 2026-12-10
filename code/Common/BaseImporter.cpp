@@ -497,6 +497,7 @@ struct LoadRequest {
             scene(nullptr),
             sceneClaimed(false),
             loaded(false),
+            failed(false),
             id(_id) {
         if (_map) {
             map = *_map;
@@ -513,6 +514,8 @@ struct LoadRequest {
     aiScene *scene;
     bool sceneClaimed;
     bool loaded;
+    bool failed;
+    std::string error;
     BatchLoader::PropertyMap map;
     unsigned int id;
 };
@@ -626,6 +629,17 @@ aiScene *BatchLoader::GetImport(unsigned int which) {
 }
 
 // ------------------------------------------------------------------------------------------------
+bool BatchLoader::GetLoadError(unsigned int which, std::string &error) const {
+    for (const LoadRequest &request : mData->requests) {
+        if (request.id == which && request.loaded && request.failed) {
+            error = request.error;
+            return true;
+        }
+    }
+    return false;
+}
+
+// ------------------------------------------------------------------------------------------------
 void BatchLoader::LoadAll() {
     // no threaded implementation for the moment
     for (LoadReqIt it = mData->requests.begin(); it != mData->requests.end(); ++it) {
@@ -646,8 +660,26 @@ void BatchLoader::LoadAll() {
             ASSIMP_LOG_INFO("%%% BEGIN EXTERNAL FILE %%%");
             ASSIMP_LOG_INFO("File: ", it->file);
         }
-        mData->pImporter->ReadFile(it->file, pp);
-        it->scene = mData->pImporter->GetOrphanedScene();
+        it->scene = nullptr;
+        it->failed = false;
+        it->error.clear();
+        try {
+            mData->pImporter->ReadFile(it->file, pp);
+            it->scene = mData->pImporter->GetOrphanedScene();
+            if (it->scene == nullptr) {
+                it->failed = true;
+                it->error = mData->pImporter->GetErrorString();
+                if (it->error.empty()) {
+                    it->error = "external file was rejected by the importer";
+                }
+            }
+        } catch (const std::exception &error) {
+            it->failed = true;
+            it->error = error.what();
+        } catch (...) {
+            it->failed = true;
+            it->error = "unknown error while importing external file";
+        }
         it->loaded = true;
 
         ASSIMP_LOG_INFO("%%% END EXTERNAL FILE %%%");
