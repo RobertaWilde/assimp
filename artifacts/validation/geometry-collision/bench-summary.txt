@@ -1,0 +1,8 @@
+# geometry_collision_sync_bench summary (clang-formatted final tree)
+assets=10000 timing_assets=500 rounds=3 threads=16 checksum=15642806610162869629
+baseline_median_ms=131.672
+enriched_median_ms=127.342
+ratio=0.967116 threshold=1.20
+batch_status=0 succeeded=10000 failed=0 elapsed_ms=7654.05
+resume_skipped=10000 resume_failed=0 resume_elapsed_ms=31.6228
+BENCH_PASS: geometry/collision consistency, 1.20x overhead, recovery and 10k batch gates

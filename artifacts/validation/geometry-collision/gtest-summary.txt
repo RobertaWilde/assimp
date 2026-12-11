@@ -1,0 +1,16 @@
+# utGeometryCollisionSync validation (clang-formatted final tree)
+date_utc=2026-12-11T18:57:02Z
+command=bash artifacts/validation/geometry-collision/run-validation.sh
+[       OK ] utGeometryCollisionSync.IdenticalScenesProduceSameCanonicalFingerprint (0 ms)
+[       OK ] utGeometryCollisionSync.CollisionScaleMismatchIsReportedOnCollisionChannel (0 ms)
+[       OK ] utGeometryCollisionSync.RenderMismatchCanBeSeparatedFromExplicitCollision (0 ms)
+[       OK ] utGeometryCollisionSync.ToleranceAcceptsFloatRoundTripNoiseButRejectsLargeScaleError (0 ms)
+[       OK ] utGeometryCollisionSync.InvalidIndicesAndNonFiniteCoordinatesAreRejected (0 ms)
+[       OK ] utGeometryCollisionSync.FileComparisonAndExportRoundTripStayConsistent (15 ms)
+[       OK ] utGeometryCollisionSync.CheckpointStoreRecoversStaleRunningRecord (0 ms)
+[       OK ] utGeometryCollisionSync.CoordinatorResumesSucceededAndRecoversInterruptedTask (8 ms)
+[       OK ] utGeometryCollisionSync.ConcurrentImportsKeepPerAssetFingerprintsIsolated (92 ms)
+[       OK ] utGeometryCollisionSync.CanceledBatchCanResumeWithoutLosingCompletedAssets (339 ms)
+TenThousandAssets elapsed_ms=7601 checkpoint_records=20000
+[       OK ] utGeometryCollisionSync.TenThousandAssetsBatchImportHasNoFailures (7849 ms)
+[  PASSED  ] 11 tests.

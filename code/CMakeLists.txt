@@ -96,6 +96,7 @@ SET( PUBLIC_HEADERS
   ${HEADER_PATH}/AssertHandler.h
   ${HEADER_PATH}/importerdesc.h
   ${HEADER_PATH}/Importer.hpp
+  ${HEADER_PATH}/GeometryCollisionSync.h
   ${HEADER_PATH}/DefaultLogger.hpp
   ${HEADER_PATH}/ProgressHandler.hpp
   ${HEADER_PATH}/IOStream.hpp
@@ -185,6 +186,7 @@ SET( Common_SRCS
   Common/PolyTools.h
   Common/Maybe.h
   Common/Importer.cpp
+  Common/GeometryCollisionSync.cpp
   Common/IFF.h
   Common/SGSpatialSort.cpp
   Common/VertexTriangleAdjacency.cpp

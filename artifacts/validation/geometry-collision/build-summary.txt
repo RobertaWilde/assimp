@@ -1,0 +1,7 @@
+# Build validation
+command=cmake --build build --target unit geometry_collision_sync_bench --parallel 16
+[1/5] Building CXX object test/CMakeFiles/geometry_collision_sync_bench.dir/unit/GeometryCollisionSyncBench.cpp.o
+[2/5] Building CXX object code/CMakeFiles/assimp.dir/Common/GeometryCollisionSync.cpp.o
+[3/5] Linking CXX static library lib/libassimp.a
+[4/5] Linking CXX executable bin/geometry_collision_sync_bench
+[5/5] Linking CXX executable bin/unit

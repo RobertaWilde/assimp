@@ -83,6 +83,7 @@ SET( COMMON
   unit/MathTest.h
   unit/RandomNumberGeneration.h
   unit/utBatchLoader.cpp
+  unit/utGeometryCollisionSync.cpp
   unit/utDefaultIOStream.cpp
   unit/utFastAtof.cpp
   unit/utMetadata.cpp
@@ -308,6 +309,12 @@ IF (ASSIMP_WARNINGS_AS_ERRORS)
 ENDIF()
 
 target_link_libraries( unit assimp ${platform_libs} )
+
+add_executable( geometry_collision_sync_bench
+    unit/GeometryCollisionSyncBench.cpp
+)
+target_link_libraries( geometry_collision_sync_bench assimp ${platform_libs} )
+TARGET_USE_COMMON_OUTPUT_DIRECTORY( geometry_collision_sync_bench )
 
 add_subdirectory(headercheck)
 
