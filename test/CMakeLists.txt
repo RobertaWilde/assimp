@@ -83,6 +83,7 @@ SET( COMMON
   unit/MathTest.h
   unit/RandomNumberGeneration.h
   unit/utBatchLoader.cpp
+  unit/utIncrementalUpdate.cpp
   unit/utDefaultIOStream.cpp
   unit/utFastAtof.cpp
   unit/utMetadata.cpp
@@ -308,6 +309,12 @@ IF (ASSIMP_WARNINGS_AS_ERRORS)
 ENDIF()
 
 target_link_libraries( unit assimp ${platform_libs} )
+
+add_executable( incremental_update_bench
+    unit/IncrementalUpdateBench.cpp
+)
+target_link_libraries( incremental_update_bench assimp ${platform_libs} )
+TARGET_USE_COMMON_OUTPUT_DIRECTORY( incremental_update_bench )
 
 add_subdirectory(headercheck)
 

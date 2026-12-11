@@ -1,0 +1,4 @@
+command: LD_LIBRARY_PATH=$PWD/build/bin ./build/bin/unit --gtest_brief=1 --gtest_color=no
+
+[==========] 769 tests from 125 test suites ran. (8167 ms total)
+[  PASSED  ] 769 tests.

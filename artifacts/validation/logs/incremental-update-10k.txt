@@ -1,0 +1,25 @@
+patch_build_ms=5.893
+full_bytes=139264
+patch_bytes=20304
+budget_bytes=41779
+within_budget=1
+reused_bytes=122880
+changed_bytes=16384
+progress_devices=1 failures=0
+progress_devices=1000 failures=0
+progress_devices=2000 failures=0
+progress_devices=3000 failures=0
+progress_devices=4000 failures=0
+progress_devices=5000 failures=0
+progress_devices=6000 failures=0
+progress_devices=7000 failures=0
+progress_devices=8000 failures=0
+progress_devices=9000 failures=0
+progress_devices=10000 failures=0
+baseline_avg_ms=3.386
+patch_avg_ms=2.566
+time_ratio=0.758
+size_ratio=0.146
+devices=10000
+device_failures=0
+gate=PASS

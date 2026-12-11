@@ -1,0 +1,29 @@
+Note: Google Test filter = utIncrementalUpdate.*
+[==========] Running 10 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 10 tests from utIncrementalUpdate
+[ RUN      ] utIncrementalUpdate.Sha256MatchesKnownVector
+[       OK ] utIncrementalUpdate.Sha256MatchesKnownVector (0 ms)
+[ RUN      ] utIncrementalUpdate.BuildAndApplyMatchesFullPackageExactly
+[       OK ] utIncrementalUpdate.BuildAndApplyMatchesFullPackageExactly (62 ms)
+[ RUN      ] utIncrementalUpdate.ChangedBlockStaysInsidePackageBudget
+[       OK ] utIncrementalUpdate.ChangedBlockStaysInsidePackageBudget (171 ms)
+[ RUN      ] utIncrementalUpdate.InterruptedApplyResumesAndSkipsCompletedOperations
+[       OK ] utIncrementalUpdate.InterruptedApplyResumesAndSkipsCompletedOperations (53 ms)
+[ RUN      ] utIncrementalUpdate.InterruptedPayloadWriteResumesFromJournal
+[       OK ] utIncrementalUpdate.InterruptedPayloadWriteResumesFromJournal (25 ms)
+[ RUN      ] utIncrementalUpdate.CorruptPatchIsRejectedBeforeBaseIsTouched
+[       OK ] utIncrementalUpdate.CorruptPatchIsRejectedBeforeBaseIsTouched (31 ms)
+[ RUN      ] utIncrementalUpdate.WrongBaseVersionIsRejectedWithoutWrites
+[       OK ] utIncrementalUpdate.WrongBaseVersionIsRejectedWithoutWrites (31 ms)
+[ RUN      ] utIncrementalUpdate.PrunesStaleFilesFromDedicatedTarget
+[       OK ] utIncrementalUpdate.PrunesStaleFilesFromDedicatedTarget (39 ms)
+[ RUN      ] utIncrementalUpdate.BudgetRejectionRemovesPartialPatch
+[       OK ] utIncrementalUpdate.BudgetRejectionRemovesPartialPatch (33 ms)
+[ RUN      ] utIncrementalUpdate.ConcurrentDevicesApplySamePatchIndependently
+[       OK ] utIncrementalUpdate.ConcurrentDevicesApplySamePatchIndependently (85 ms)
+[----------] 10 tests from utIncrementalUpdate (536 ms total)
+
+[----------] Global test environment tear-down
+[==========] 10 tests from 1 test suite ran. (536 ms total)
+[  PASSED  ] 10 tests.
