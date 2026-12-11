@@ -94,20 +94,27 @@ void EmbedTexturesProcess::Execute(aiScene* pScene) {
 
 std::string EmbedTexturesProcess::tryToFindValidPath(const std::string &imagePath) const
 {
-    // Test path directly
+    const bool absolute = !imagePath.empty() &&
+            (imagePath[0] == '/' || imagePath[0] == '\\' ||
+                    (imagePath.size() > 2 && imagePath[1] == ':'));
+
+    // Resolve relative references against the owning asset first. Otherwise a
+    // same-named file in the process working directory can win over the asset's
+    // own texture, especially when several assets are imported concurrently.
+    if (!absolute && !mRootPath.empty()) {
+        std::string testPath = mRootPath + imagePath;
+        if (mIOHandler->Exists(testPath)) {
+            return testPath;
+        }
+    }
+
+    // Test path directly for absolute paths and as a fallback for relative ones.
     if (mIOHandler->Exists(imagePath)) {
         return imagePath;
     }
-    ASSIMP_LOG_WARN("EmbedTexturesProcess: Cannot find image: ", imagePath, ". Will try to find it in root folder.");
-
-    // Test path in root path
-    std::string testPath = mRootPath + imagePath;
-    if (mIOHandler->Exists(testPath)) {
-        return testPath;
-    }
 
     // Test path basename in root path
-    testPath = mRootPath + imagePath.substr(imagePath.find_last_of("\\/") + 1u);
+    std::string testPath = mRootPath + imagePath.substr(imagePath.find_last_of("\\/") + 1u);
     if (mIOHandler->Exists(testPath)) {
         return testPath;
     }
@@ -121,6 +128,7 @@ std::string EmbedTexturesProcess::tryToFindValidPath(const std::string &imagePat
         return tryToFindValidPath(testPath);
     }
 
+    ASSIMP_LOG_WARN("EmbedTexturesProcess: Cannot find image: ", imagePath, ". Tried the asset directory and the working directory.");
     ASSIMP_LOG_ERROR("EmbedTexturesProcess: Unable to embed texture: ", imagePath, ".");
     return {};
 }

@@ -69,6 +69,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #   include <unistd.h>
 #endif // _WIN32
 
+#include <map>
+#include <mutex>
+#include <thread>
 #include <vector>
 
 namespace Assimp {
@@ -233,7 +236,8 @@ public:
     virtual bool DeleteFile(const std::string &file);
 
 private:
-    std::vector<std::string> m_pathStack;
+    mutable std::mutex m_pathStackMutex;
+    mutable std::map<std::thread::id, std::vector<std::string>> m_pathStacks;
 };
 
 // ----------------------------------------------------------------------------
@@ -272,23 +276,31 @@ AI_FORCE_INLINE bool IOSystem::PushDirectory( const std::string &path ) {
         return false;
     }
 
-    m_pathStack.push_back( path );
+    std::lock_guard<std::mutex> lock( m_pathStackMutex );
+    m_pathStacks[std::this_thread::get_id()].push_back( path );
 
     return true;
 }
 
 // ----------------------------------------------------------------------------
 AI_FORCE_INLINE size_t IOSystem::StackSize() const {
-    return m_pathStack.size();
+    std::lock_guard<std::mutex> lock( m_pathStackMutex );
+    const auto it = m_pathStacks.find( std::this_thread::get_id() );
+    return it == m_pathStacks.end() ? 0u : it->second.size();
 }
 
 // ----------------------------------------------------------------------------
 AI_FORCE_INLINE bool IOSystem::PopDirectory() {
-    if ( m_pathStack.empty() ) {
+    std::lock_guard<std::mutex> lock( m_pathStackMutex );
+    const auto it = m_pathStacks.find( std::this_thread::get_id() );
+    if ( it == m_pathStacks.end() || it->second.empty() ) {
         return false;
     }
 
-    m_pathStack.pop_back();
+    it->second.pop_back();
+    if ( it->second.empty() ) {
+        m_pathStacks.erase( it );
+    }
 
     return true;
 }

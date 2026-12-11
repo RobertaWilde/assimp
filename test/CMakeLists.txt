@@ -83,6 +83,7 @@ SET( COMMON
   unit/MathTest.h
   unit/RandomNumberGeneration.h
   unit/utBatchLoader.cpp
+  unit/utConcurrentAssetImport.cpp
   unit/utDefaultIOStream.cpp
   unit/utFastAtof.cpp
   unit/utMetadata.cpp

@@ -44,6 +44,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "TestIOSystem.h"
 
 #include <assimp/IOSystem.hpp>
+#include <assimp/DefaultIOSystem.h>
+
+#include <atomic>
+#include <thread>
+#include <vector>
 
 using namespace std;
 using namespace Assimp;
@@ -76,4 +81,42 @@ TEST_F( IOSystemTest, accessDirectoryStackTest ) {
 
 TEST_F( IOSystemTest, delFileTest ) {
     EXPECT_FALSE( pImp->DeleteFile( "none" ) );
+}
+
+TEST_F( IOSystemTest, concurrentDirectoryStacksAreIsolated ) {
+    DefaultIOSystem io;
+    constexpr unsigned int threadCount = 8;
+    constexpr unsigned int iterations = 2000;
+    std::atomic<bool> ok{ true };
+
+    std::vector<std::thread> threads;
+    threads.reserve(threadCount);
+    for (unsigned int t = 0; t < threadCount; ++t) {
+        threads.emplace_back([&, t]() {
+            for (unsigned int i = 0; i < iterations; ++i) {
+                const std::string path = "/asset-" + std::to_string(t) + "/" +
+                        std::to_string(i) + "/";
+                if (!io.PushDirectory(path)) {
+                    ok.store(false, std::memory_order_relaxed);
+                    return;
+                }
+                if (io.CurrentDirectory() != path) {
+                    ok.store(false, std::memory_order_relaxed);
+                    return;
+                }
+                if (io.StackSize() != 1u) {
+                    ok.store(false, std::memory_order_relaxed);
+                    return;
+                }
+                if (!io.PopDirectory() || io.StackSize() != 0u) {
+                    ok.store(false, std::memory_order_relaxed);
+                    return;
+                }
+            }
+        });
+    }
+    for (std::thread &thread : threads) {
+        thread.join();
+    }
+    EXPECT_TRUE(ok.load(std::memory_order_relaxed));
 }

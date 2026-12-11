@@ -47,6 +47,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "Importer.h"
 #include <assimp/BaseImporter.h>
 #include <assimp/ByteSwapper.h>
+#include <assimp/IOSystem.hpp>
 #include <assimp/ParsingUtils.h>
 #include <assimp/importerdesc.h>
 #include <assimp/postprocess.h>
@@ -60,6 +61,27 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sstream>
 
 namespace {
+    class DirectoryStackGuard {
+    public:
+        explicit DirectoryStackGuard(Assimp::IOSystem *io) :
+                mIO(io),
+                mDepth(io == nullptr ? 0 : io->StackSize()) {
+        }
+
+        ~DirectoryStackGuard() {
+            if (mIO == nullptr) {
+                return;
+            }
+            while (mIO->StackSize() > mDepth) {
+                mIO->PopDirectory();
+            }
+        }
+
+    private:
+        Assimp::IOSystem *mIO;
+        std::size_t mDepth;
+    };
+
     // Checks whether the passed string is a gcs version.
     bool IsGcsVersion(const std::string &s) {
         if (s.empty()) return false;
@@ -118,6 +140,7 @@ aiScene *BaseImporter::ReadFile(Importer *pImp, const std::string &pFile, IOSyst
 
     // Construct a file system filter to improve our success ratio at reading external files
     FileSystemFilter filter(pFile, pIOHandler);
+    DirectoryStackGuard directoryStackGuard(pIOHandler);
 
     // create a scene object to hold the data
     std::unique_ptr<aiScene> sc(new aiScene());

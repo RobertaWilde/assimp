@@ -45,9 +45,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 using namespace Assimp;
 
 const std::string &IOSystem::CurrentDirectory() const {
-    if ( m_pathStack.empty() ) {
-        static const std::string Dummy = std::string();
+    static const std::string Dummy;
+
+    std::lock_guard<std::mutex> lock( m_pathStackMutex );
+    const auto it = m_pathStacks.find( std::this_thread::get_id() );
+    if ( it == m_pathStacks.end() || it->second.empty() ) {
         return Dummy;
     }
-    return m_pathStack[ m_pathStack.size()-1 ];
+    return it->second.back();
 }
