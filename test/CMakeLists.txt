@@ -83,6 +83,7 @@ SET( COMMON
   unit/MathTest.h
   unit/RandomNumberGeneration.h
   unit/utBatchLoader.cpp
+  unit/utHotReloadManager.cpp
   unit/utDefaultIOStream.cpp
   unit/utFastAtof.cpp
   unit/utMetadata.cpp
@@ -308,6 +309,15 @@ IF (ASSIMP_WARNINGS_AS_ERRORS)
 ENDIF()
 
 target_link_libraries( unit assimp ${platform_libs} )
+
+# Standalone frame-path gate for concurrent hot updates. This is not part of
+# the gtest run because timing thresholds depend on the host; it exits
+# non-zero when the 1.20x P99 budget is missed.
+add_executable( hot_reload_bench
+    unit/HotReloadBench.cpp
+)
+target_link_libraries( hot_reload_bench assimp ${platform_libs} )
+TARGET_USE_COMMON_OUTPUT_DIRECTORY( hot_reload_bench )
 
 add_subdirectory(headercheck)
 
